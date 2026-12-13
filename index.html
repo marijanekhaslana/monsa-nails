@@ -2150,6 +2150,7 @@
         try {
           const payload = {
             action: 'book',
+            clientId: (window.Telegram && Telegram.WebApp && Telegram.WebApp.initDataUnsafe && Telegram.WebApp.initDataUnsafe.user) ? String(Telegram.WebApp.initDataUnsafe.user.id) : '',
             date: state.selectedDate,
             time: state.selectedTime,
             service: srv.name,
