@@ -1668,7 +1668,7 @@
           stamps: 0,
           refDiscount: false,
           totalVisits: 0,
-          refLink: tgUserId ? ('https://t.me/' + CONFIG.BOT_USERNAME + '?start=ref_' + tgUserId) : ''
+          refLink: tgUserId ? ('https://t.me/' + CONFIG.BOT_USERNAME + '?startapp=ref_' + tgUserId) : ''
         },
         showCancelled: false,
         selectedServiceId: null,
@@ -1976,6 +1976,12 @@
       // ==========================================
       // API (GOOGLE APPS SCRIPT + ДЕМО)
       // ==========================================
+     let pendingRefId = '';
+      if (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) {
+        const m = String(tg.initDataUnsafe.start_param).match(/^ref_(\d+)$/);
+        if (m && m[1]) pendingRefId = m[1];
+      }
+
       async function apiGet() {
         if (isDemoMode) {
           await new Promise(function (r) { setTimeout(r, 220); });
@@ -1987,16 +1993,31 @@
               stamps: 2,
               refDiscount: false,
               totalVisits: 2,
-              refLink: 'https://t.me/' + CONFIG.BOT_USERNAME + '?start=ref_demo'
+              refLink: 'https://t.me/' + CONFIG.BOT_USERNAME + '?startapp=ref_demo'
             }
           };
         }
         const params = [];
         if (isAdmin && activeAdminId) params.push('adminId=' + encodeURIComponent(activeAdminId));
         if (tgUserId) params.push('clientId=' + encodeURIComponent(tgUserId));
+        if (pendingRefId) {
+          params.push('ref=' + encodeURIComponent(pendingRefId));
+          if (tgUser && tgUser.first_name) params.push('clientName=' + encodeURIComponent(tgUser.first_name));
+          if (tgUser && tgUser.username) params.push('clientTg=' + encodeURIComponent('@' + tgUser.username));
+          pendingRefId = '';
+        }
         const url = CONFIG.API_URL + (params.length ? ('?' + params.join('&')) : '');
         const res = await fetch(url, { method: 'GET' });
-        return await res.json();
+        const json = await res.json();
+
+        if (json && json.refStatus === 'applied') {
+          showToast('💖 Скидка 20% на первый визит активирована!');
+        } else if (json && json.refStatus === 'already_visited') {
+          showToast('Ты уже была у меня на маникюре, не жульничай 📎');
+        } else if (json && json.refStatus === 'self') {
+          showToast('Это твоя же ссылка, хитрая 📎');
+        }
+        return json;
       }
 
       async function apiPost(payload) {
@@ -2102,7 +2123,7 @@
               stamps: Number(data.loyalty.stamps) || 0,
               refDiscount: Boolean(data.loyalty.refDiscount),
               totalVisits: Number(data.loyalty.totalVisits) || 0,
-              refLink: data.loyalty.refLink || (tgUserId ? ('https://t.me/' + CONFIG.BOT_USERNAME + '?start=ref_' + tgUserId) : '')
+              refLink: data.loyalty.refLink || (tgUserId ? ('https://t.me/' + CONFIG.BOT_USERNAME + '?startapp=ref_' + tgUserId) : '')
             };
           }
 
@@ -2540,7 +2561,7 @@
           perkHtml += '<div class="perk-banner ref">💖 За тобой закреплена скидка 20% на первый визит по приглашению подруги!</div>';
         }
 
-        const refLink = l.refLink || (tgUserId ? ('https://t.me/' + CONFIG.BOT_USERNAME + '?start=ref_' + tgUserId) : '');
+        const refLink = l.refLink || (tgUserId ? ('https://t.me/' + CONFIG.BOT_USERNAME + '?startapp=ref_' + tgUserId) : '');
 
         let refHtml = '';
         if (refLink) {
