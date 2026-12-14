@@ -2547,7 +2547,7 @@
           refHtml =
             '<div class="sketch-box ref-card">' +
               '<h3 class="ref-title">Приведи подругу 💌</h3>' +
-              '<p class="ref-text">Отправь подруге свою ссылку: ей будет <strong>скидка 20%</strong> на первый визит, а тебе после её маникюра прилетит <strong>+1 штампик с Чиикавой</strong>!</p>' +
+              '<p class="ref-text">Отправь подруге свою ссылку: ей будет <strong>скидка 20%</strong> на первый визит, а тебе после её маникюра прилетит <strong>+1 штампик</strong>!</p>' +
               '<div class="ref-actions">' +
                 '<button type="button" class="mini-btn butter" id="shareRefBtn" style="flex:1;">Поделиться в Telegram</button>' +
                 '<button type="button" class="mini-btn paper" id="copyRefBtn">Скопировать</button>' +
@@ -2558,11 +2558,11 @@
         wrap.innerHTML =
           '<div class="sketch-box loyalty-card">' +
             '<div class="loyalty-head">' +
-              '<h3 class="loyalty-title">Карточка штампиков 📎</h3>' +
+              '<h3 class="loyalty-title">Карточка штампиков </h3>' +
               '<span class="loyalty-counter">' + stampsCount + ' / 5</span>' +
             '</div>' +
             '<div class="stamps-grid">' + slotsHtml + '</div>' +
-            '<p class="loyalty-desc">1 визит = 1 штампик с Чиикавой. Собери 5 штук и получи <strong>скидку 20% + подарочек</strong> на следующий маникюр!</p>' +
+            '<p class="loyalty-desc">1 визит = 1 штампик. Собери 5 штук и получи <strong>скидку 20% + подарочек</strong> на следующий маникюр!</p>' +
             perkHtml +
           '</div>' +
           refHtml;
@@ -2571,7 +2571,7 @@
         if (shareBtn && refLink) {
           shareBtn.addEventListener('click', function () {
             haptic('light');
-            const shareText = 'Держи мою ссылку на маникюр к Монсе в Екб! По ней тебе будет скидка 20% на первый визит 📎';
+            const shareText = 'Держи мою ссылку на маникюр к Монсе! По ней тебе будет скидка 20% на первый визит ';
             const shareUrl = 'https://t.me/share/url?url=' + encodeURIComponent(refLink) + '&text=' + encodeURIComponent(shareText);
             openTelegramExternal(shareUrl);
           });
@@ -2679,7 +2679,7 @@
             const id = btn.getAttribute('data-complete-id');
             const ok = await askConfirm(
               'Завершить визит?',
-              'Клиентке автоматически поставится штампик с Чиикавой (а если она пришла по рефералке — подруга тоже получит штампик).',
+              'Клиентке автоматически поставится штампик (а если она пришла по рефералке — подруга тоже получит штампик).',
               'mint'
             );
             if (!ok) return;
