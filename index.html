@@ -757,6 +757,133 @@
       margin-top: 14px;
     }
 
+    /* Карточка лояльности со штампиками Чиикавы */
+    .loyalty-card {
+      padding: 15px 14px;
+      margin-top: 14px;
+      background-color: var(--paper-card);
+    }
+
+    .loyalty-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .loyalty-title {
+      font-family: var(--font-hand);
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .loyalty-counter {
+      font-family: var(--font-hand);
+      font-size: 13px;
+      font-weight: 700;
+      background-color: var(--butter);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 2px 10px;
+    }
+
+    .stamps-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      margin: 10px 0 12px;
+    }
+
+    .stamp-slot {
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      border: 2px dashed #BFB3A7;
+      background-color: var(--paper);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .stamp-slot.filled {
+      border: 2px solid var(--ink);
+      background-color: #FFFFFF;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .stamp-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: grayscale(100%);
+      opacity: 0.22;
+      transition: transform 0.2s ease, opacity 0.2s ease, filter 0.2s ease;
+    }
+
+    .stamp-slot.filled .stamp-img {
+      filter: none;
+      opacity: 1;
+      transform: scale(1.06);
+    }
+
+    .loyalty-desc {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--pencil);
+      margin: 0;
+      line-height: 1.4;
+    }
+
+    .perk-banner {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 2px solid var(--ink);
+      font-family: var(--font-hand);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .perk-banner.reward {
+      background-color: var(--butter);
+    }
+
+    .perk-banner.ref {
+      background-color: var(--blush);
+    }
+
+    /* Блок реферальной программы */
+    .ref-card {
+      padding: 15px 14px;
+      margin-top: 12px;
+      background-color: var(--lavender);
+    }
+
+    .ref-title {
+      font-family: var(--font-hand);
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 6px;
+    }
+
+    .ref-text {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 11px;
+      line-height: 1.4;
+    }
+
+    .ref-actions {
+      display: flex;
+      gap: 8px;
+    }
+
     /* Карточки-ссылки во вкладке Моя запись */
     .action-cards-stack {
       display: flex;
@@ -862,6 +989,25 @@
     .booking-meta-line {
       font-weight: 700;
       margin: 2px 0;
+    }
+
+    .booking-perk-badge {
+      display: inline-block;
+      margin: 4px 0 6px;
+      padding: 3px 9px;
+      border-radius: 8px;
+      border: 1.5px solid var(--ink);
+      background-color: var(--butter);
+      font-family: var(--font-hand);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .booking-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 9px;
     }
 
     .tg-link {
@@ -1228,6 +1374,9 @@
 
         <div id="savedBookingArea"></div>
 
+        <!-- Карточка лояльности и рефералка -->
+        <div id="loyaltyArea"></div>
+
         <div class="action-cards-stack">
           <a class="action-link-card mint" id="openChannelCardBtn" href="https://t.me/nailsbymonsa" target="_blank" rel="noopener noreferrer">
             <div>
@@ -1266,7 +1415,7 @@
           <div id="activeBookingsList"></div>
 
           <button type="button" class="archive-toggle hidden" id="toggleArchiveBtn">
-            Показать отменённые (0)
+            Показать архив (0)
           </button>
           <div id="cancelledBookingsList" class="hidden" style="margin-top: 8px;"></div>
         </div>
@@ -1397,6 +1546,7 @@
       API_URL: 'https://script.google.com/macros/s/AKfycbyfXbBCsUR0Z8FZ65ZZQzctRkbmFF95l3VD8_ZxZs1OG2tF4PJeMNm9JLr52N3tt2k8kA/exec',
       ADMIN_ID: '8966434524',
       MASTER_TG: 'monsanail',
+      BOT_USERNAME: 'nailsbymonsa_bot',
       CHANNEL_URL: 'https://t.me/nailsbymonsa'
     };
 
@@ -1514,6 +1664,12 @@
         loading: false,
         slots: [],
         bookings: [],
+        loyalty: {
+          stamps: 0,
+          refDiscount: false,
+          totalVisits: 0,
+          refLink: tgUserId ? ('https://t.me/' + CONFIG.BOT_USERNAME + '?start=ref_' + tgUserId) : ''
+        },
         showCancelled: false,
         selectedServiceId: null,
         viewYear: 2026,
@@ -1531,7 +1687,6 @@
         const s = size || 80;
         const ink = '#3A2E2A';
 
-        // mode: 'default' | 'polish' | 'file' | 'datetime' | 'happy' | 'mybooking' | 'master' | 'loading' | 'oops'
         let eyes =
           '<ellipse cx="47.5" cy="56.5" rx="5.2" ry="5.6" fill="' + ink + '"/>' +
           '<ellipse cx="46.2" cy="54.2" rx="1.6" ry="1.8" fill="#FFFFFF"/>' +
@@ -1708,8 +1863,31 @@
         return base;
       }
 
+      function copyToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return fallbackCopy(text); });
+        }
+        return Promise.resolve(fallbackCopy(text));
+      }
+
+      function fallbackCopy(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
       // Кастомное окно подтверждения (вместо confirm)
-      function askConfirm(title, text) {
+      function askConfirm(title, text, okBtnClass) {
         return new Promise(function (resolve) {
           const modal = document.getElementById('confirmModal');
           const titleEl = document.getElementById('confirmModalTitle');
@@ -1719,6 +1897,7 @@
 
           titleEl.textContent = title || 'Подтверди действие';
           textEl.textContent = text || '';
+          okBtn.className = 'mini-btn ' + (okBtnClass || 'danger');
           modal.classList.add('open');
 
           function cleanup(result) {
@@ -1781,7 +1960,6 @@
         if (e.target === this) closePolicyModal();
       });
 
-      // Клик по ссылке внутри чекбокса не должен сбрасывать галочку
       const inlinePolicyTrigger = document.getElementById('inlinePolicyTrigger');
       inlinePolicyTrigger.addEventListener('click', function (e) {
         e.preventDefault();
@@ -1804,10 +1982,19 @@
           return {
             ok: true,
             slots: demoStore.slots.slice(),
-            bookings: isAdmin ? demoStore.bookings.slice() : undefined
+            bookings: isAdmin ? demoStore.bookings.slice() : undefined,
+            loyalty: {
+              stamps: 2,
+              refDiscount: false,
+              totalVisits: 2,
+              refLink: 'https://t.me/' + CONFIG.BOT_USERNAME + '?start=ref_demo'
+            }
           };
         }
-        const url = CONFIG.API_URL + (isAdmin ? ('?adminId=' + encodeURIComponent(activeAdminId)) : '');
+        const params = [];
+        if (isAdmin && activeAdminId) params.push('adminId=' + encodeURIComponent(activeAdminId));
+        if (tgUserId) params.push('clientId=' + encodeURIComponent(tgUserId));
+        const url = CONFIG.API_URL + (params.length ? ('?' + params.join('&')) : '');
         const res = await fetch(url, { method: 'GET' });
         return await res.json();
       }
@@ -1887,6 +2074,12 @@
           saveDemoStore();
           return { ok: true };
         }
+        if (data.action === 'admin_complete_booking') {
+          const b = demoStore.bookings.find(function (item) { return item.id === data.bookingId; });
+          if (b) b.status = 'завершена';
+          saveDemoStore();
+          return { ok: true };
+        }
         return { ok: false, error: 'Неизвестное действие' };
       }
 
@@ -1904,6 +2097,14 @@
           if (Array.isArray(data.bookings)) {
             state.bookings = data.bookings;
           }
+          if (data.loyalty) {
+            state.loyalty = {
+              stamps: Number(data.loyalty.stamps) || 0,
+              refDiscount: Boolean(data.loyalty.refDiscount),
+              totalVisits: Number(data.loyalty.totalVisits) || 0,
+              refLink: data.loyalty.refLink || (tgUserId ? ('https://t.me/' + CONFIG.BOT_USERNAME + '?start=ref_' + tgUserId) : '')
+            };
+          }
 
           if (isInitial) {
             pickInitialMonthAndDate();
@@ -1914,6 +2115,7 @@
           renderCalendar();
           renderTimeSlots();
           updateSubmitState();
+          renderMyBookingTab();
           if (isAdmin) renderMasterTab();
 
           if (state.activeTab === 'booking') {
@@ -1922,7 +2124,7 @@
               state.selectedServiceId ? 'окошки обновлены!' : 'привет! выбирай услугу 📎'
             );
           } else if (state.activeTab === 'mybooking') {
-            setMascot('mybooking', 'тут твоя запись и ссылки на канал и личку');
+            setMascot('mybooking', 'тут твоя запись, штампики Чиикавы и рефералка');
           } else if (state.activeTab === 'master') {
             setMascot('master', 'привет, монса! управляй окошками и записями клиенток');
           }
@@ -2162,7 +2364,7 @@
           const res = await apiPost(payload);
           if (!res || !res.ok) {
             haptic('error');
-            setMascot('oops', 'ой, это окошко уже заняли');
+            setMascot('oops', 'ой, не получилось записаться');
             showToast((res && res.error) || 'Не удалось записаться, попробуй другое время');
             state.selectedTime = null;
             await syncFromServer(false);
@@ -2244,7 +2446,7 @@
       });
 
       // ==========================================
-      // ВКЛАДКА «МОЯ ЗАПИСЬ»
+      // ВКЛАДКА «МОЯ ЗАПИСЬ» + ШТАМПИКИ + РЕФЕРАЛКА
       // ==========================================
       function renderMyBookingTab() {
         const area = document.getElementById('savedBookingArea');
@@ -2266,53 +2468,123 @@
             haptic('light');
             switchTab('booking');
           });
-          return;
+        } else {
+          const rows = [
+            ['Номер записи', b.bookingId],
+            ['Услуга', b.service],
+            ['Дата', formatDateRu(b.date)],
+            ['Время', b.time],
+            ['Длительность', b.duration || '2-4 часа']
+          ];
+          if (b.notes) rows.push(['Пожелания', b.notes]);
+
+          area.innerHTML =
+            '<div class="ticket-card">' +
+              '<div class="ticket-rows">' +
+                rows.map(function (r) {
+                  return '<div class="ticket-row"><span class="ticket-key">' + r[0] + '</span><span class="ticket-val">' + escapeHtml(r[1]) + '</span></div>';
+                }).join('') +
+              '</div>' +
+              '<hr class="ticket-tear" />' +
+              '<div class="ticket-actions" style="margin-top: 0;">' +
+                '<button type="button" class="sketch-btn" id="bookAnotherFromHistoryBtn" style="width: 100%;">Записаться ещё раз</button>' +
+                '<button type="button" class="mini-btn paper" id="clearSavedBookingBtn" style="width: 100%;">Убрать запись из истории на телефоне</button>' +
+              '</div>' +
+              '<div class="clear-history-note">Чтобы отменить или перенести запись, напиши Монсе в личку <a class="tg-link" href="' + escapeHtml(getDirectUrl()) + '" target="_blank" rel="noopener noreferrer">@monsanail</a></div>' +
+            '</div>';
+
+          document.getElementById('bookAnotherFromHistoryBtn').addEventListener('click', function () {
+            haptic('light');
+            state.selectedTime = null;
+            document.getElementById('bookingReceiptWrap').classList.add('hidden');
+            document.getElementById('bookingFlow').classList.remove('hidden');
+            switchTab('booking');
+          });
+
+          document.getElementById('clearSavedBookingBtn').addEventListener('click', async function () {
+            const ok = await askConfirm(
+              'Убрать запись с телефона?',
+              'Она исчезнет только из этой вкладки. Сама запись у мастерицы сохранится.'
+            );
+            if (!ok) return;
+            haptic('light');
+            state.savedClientBooking = null;
+            saveClientBooking(null);
+            renderMyBookingTab();
+            showToast('Запись убрана из истории');
+          });
         }
 
-        const rows = [
-          ['Номер записи', b.bookingId],
-          ['Услуга', b.service],
-          ['Дата', formatDateRu(b.date)],
-          ['Время', b.time],
-          ['Длительность', b.duration || '2-4 часа']
-        ];
-        if (b.notes) rows.push(['Пожелания', b.notes]);
+        renderLoyaltySection();
+      }
 
-        area.innerHTML =
-          '<div class="ticket-card">' +
-            '<div class="ticket-rows">' +
-              rows.map(function (r) {
-                return '<div class="ticket-row"><span class="ticket-key">' + r[0] + '</span><span class="ticket-val">' + escapeHtml(r[1]) + '</span></div>';
-              }).join('') +
+      function renderLoyaltySection() {
+        const wrap = document.getElementById('loyaltyArea');
+        const l = state.loyalty || { stamps: 0, refDiscount: false, refLink: '' };
+        const stampsCount = Math.max(0, Math.min(5, Number(l.stamps) || 0));
+
+        let slotsHtml = '';
+        for (let i = 1; i <= 5; i++) {
+          const filled = i <= stampsCount;
+          slotsHtml +=
+            '<div class="stamp-slot ' + (filled ? 'filled' : '') + '">' +
+              '<img class="stamp-img" src="stamp.png" alt="Штампик Чиикавы" />' +
+            '</div>';
+        }
+
+        let perkHtml = '';
+        if (stampsCount >= 5) {
+          perkHtml += '<div class="perk-banner reward">🎁 Ура! У тебя 5/5 штампиков — на следующий маникюр действует скидка 20% + подарочек!</div>';
+        }
+        if (l.refDiscount) {
+          perkHtml += '<div class="perk-banner ref">💖 За тобой закреплена скидка 20% на первый визит по приглашению подруги!</div>';
+        }
+
+        const refLink = l.refLink || (tgUserId ? ('https://t.me/' + CONFIG.BOT_USERNAME + '?start=ref_' + tgUserId) : '');
+
+        let refHtml = '';
+        if (refLink) {
+          refHtml =
+            '<div class="sketch-box ref-card">' +
+              '<h3 class="ref-title">Приведи подругу 💌</h3>' +
+              '<p class="ref-text">Отправь подруге свою ссылку: ей будет <strong>скидка 20%</strong> на первый визит, а тебе после её маникюра прилетит <strong>+1 штампик с Чиикавой</strong>!</p>' +
+              '<div class="ref-actions">' +
+                '<button type="button" class="mini-btn butter" id="shareRefBtn" style="flex:1;">Поделиться в Telegram</button>' +
+                '<button type="button" class="mini-btn paper" id="copyRefBtn">Скопировать</button>' +
+              '</div>' +
+            '</div>';
+        }
+
+        wrap.innerHTML =
+          '<div class="sketch-box loyalty-card">' +
+            '<div class="loyalty-head">' +
+              '<h3 class="loyalty-title">Карточка штампиков 📎</h3>' +
+              '<span class="loyalty-counter">' + stampsCount + ' / 5</span>' +
             '</div>' +
-            '<hr class="ticket-tear" />' +
-            '<div class="ticket-actions" style="margin-top: 0;">' +
-              '<button type="button" class="sketch-btn" id="bookAnotherFromHistoryBtn" style="width: 100%;">Записаться ещё раз</button>' +
-              '<button type="button" class="mini-btn paper" id="clearSavedBookingBtn" style="width: 100%;">Убрать запись из истории на телефоне</button>' +
-            '</div>' +
-            '<div class="clear-history-note">Чтобы отменить или перенести запись, напиши Монсе в личку <a class="tg-link" href="' + escapeHtml(getDirectUrl()) + '" target="_blank" rel="noopener noreferrer">@monsanail</a></div>' +
-          '</div>';
+            '<div class="stamps-grid">' + slotsHtml + '</div>' +
+            '<p class="loyalty-desc">1 визит = 1 штампик с Чиикавой. Собери 5 штук и получи <strong>скидку 20% + подарочек</strong> на следующий маникюр!</p>' +
+            perkHtml +
+          '</div>' +
+          refHtml;
 
-        document.getElementById('bookAnotherFromHistoryBtn').addEventListener('click', function () {
-          haptic('light');
-          state.selectedTime = null;
-          document.getElementById('bookingReceiptWrap').classList.add('hidden');
-          document.getElementById('bookingFlow').classList.remove('hidden');
-          switchTab('booking');
-        });
+        const shareBtn = document.getElementById('shareRefBtn');
+        if (shareBtn && refLink) {
+          shareBtn.addEventListener('click', function () {
+            haptic('light');
+            const shareText = 'Держи мою ссылку на маникюр к Монсе в Екб! По ней тебе будет скидка 20% на первый визит 📎';
+            const shareUrl = 'https://t.me/share/url?url=' + encodeURIComponent(refLink) + '&text=' + encodeURIComponent(shareText);
+            openTelegramExternal(shareUrl);
+          });
+        }
 
-        document.getElementById('clearSavedBookingBtn').addEventListener('click', async function () {
-          const ok = await askConfirm(
-            'Убрать запись с телефона?',
-            'Она исчезнет только из этой вкладки. Сама запись у мастерицы сохранится.'
-          );
-          if (!ok) return;
-          haptic('light');
-          state.savedClientBooking = null;
-          saveClientBooking(null);
-          renderMyBookingTab();
-          showToast('Запись убрана из истории');
-        });
+        const copyBtn = document.getElementById('copyRefBtn');
+        if (copyBtn && refLink) {
+          copyBtn.addEventListener('click', async function () {
+            haptic('success');
+            const ok = await copyToClipboard(refLink);
+            showToast(ok ? 'Ссылка скопирована! Отправь её подруге 💌' : refLink);
+          });
+        }
       }
 
       const channelCardEl = document.getElementById('openChannelCardBtn');
@@ -2373,7 +2645,7 @@
         const active = state.bookings
           .filter(function (b) { return b.status === 'активна'; })
           .sort(function (a, b) { return (a.date + a.time).localeCompare(b.date + b.time); });
-        const cancelled = state.bookings
+        const archive = state.bookings
           .filter(function (b) { return b.status !== 'активна'; })
           .sort(function (a, b) { return (b.date + b.time).localeCompare(a.date + a.time); });
 
@@ -2390,11 +2662,11 @@
 
         const archBtn = document.getElementById('toggleArchiveBtn');
         const archList = document.getElementById('cancelledBookingsList');
-        if (cancelled.length > 0) {
+        if (archive.length > 0) {
           archBtn.classList.remove('hidden');
-          archBtn.textContent = (state.showCancelled ? 'Скрыть отменённые (' : 'Показать отменённые (') + cancelled.length + ')';
+          archBtn.textContent = (state.showCancelled ? 'Скрыть архив (' : 'Показать архив (') + archive.length + ')';
           archList.classList.toggle('hidden', !state.showCancelled);
-          archList.innerHTML = cancelled.map(function (b) {
+          archList.innerHTML = archive.map(function (b) {
             return renderBookingCard(b, false);
           }).join('');
         } else {
@@ -2402,10 +2674,23 @@
           archList.classList.add('hidden');
         }
 
+        activeWrap.querySelectorAll('[data-complete-id]').forEach(function (btn) {
+          btn.addEventListener('click', async function () {
+            const id = btn.getAttribute('data-complete-id');
+            const ok = await askConfirm(
+              'Завершить визит?',
+              'Клиентке автоматически поставится штампик с Чиикавой (а если она пришла по рефералке — подруга тоже получит штампик).',
+              'mint'
+            );
+            if (!ok) return;
+            await runAdminAction({ action: 'admin_complete_booking', adminId: activeAdminId, bookingId: id }, 'Визит завершён! Штампик начислен 📎');
+          });
+        });
+
         activeWrap.querySelectorAll('[data-cancel-id]').forEach(function (btn) {
           btn.addEventListener('click', async function () {
             const id = btn.getAttribute('data-cancel-id');
-            const ok = await askConfirm('Отменить запись?', 'Запись перейдёт в архив, а окошко снова станет свободным для клиенток.');
+            const ok = await askConfirm('Отменить запись?', 'Запись перейдёт в архив, а окошко снова станет свободным для клиенток.', 'danger');
             if (!ok) return;
             await runAdminAction({ action: 'admin_cancel_booking', adminId: activeAdminId, bookingId: id }, 'Запись отменена, окошко свободно');
           });
@@ -2420,7 +2705,7 @@
         renderAdminDaySlots();
       }
 
-      function renderBookingCard(b, canCancel) {
+      function renderBookingCard(b, isActive) {
         const tgRaw = String(b.tg || '').trim();
         let tgDisplay = escapeHtml(tgRaw || 'не указан');
         if (tgRaw.startsWith('@')) {
@@ -2428,16 +2713,28 @@
           tgDisplay = '<a class="tg-link" href="https://t.me/' + encodeURIComponent(clean) + '" target="_blank" rel="noopener">' + escapeHtml(tgRaw) + '</a>';
         }
 
+        const priceText = String(b.price || '').trim();
+        const hasPerk = priceText && priceText.toLowerCase() !== 'по прайсу';
+        const statusBadge = !isActive
+          ? '<span class="status-pill ' + (b.status === 'завершена' ? 'free' : 'busy') + '">' + escapeHtml(b.status) + '</span>'
+          : '<span style="color: var(--pencil); font-size: 12px;">' + escapeHtml(b.id) + '</span>';
+
         return (
           '<div class="booking-item">' +
             '<div class="booking-item-top">' +
               '<span>' + formatDateRu(b.date) + ' • ' + escapeHtml(b.time) + '</span>' +
-              '<span style="color: var(--pencil); font-size: 12px;">' + escapeHtml(b.id) + '</span>' +
+              statusBadge +
             '</div>' +
+            (hasPerk ? '<div class="booking-perk-badge">🎁 ' + escapeHtml(priceText) + '</div>' : '') +
             '<div class="booking-meta-line">' + escapeHtml(b.service) + '</div>' +
             '<div class="booking-meta-line">Клиентка: ' + escapeHtml(b.name) + ' • ' + tgDisplay + '</div>' +
             (b.notes ? '<div class="booking-meta-line" style="color: var(--pencil);">Пожелания: ' + escapeHtml(b.notes) + '</div>' : '') +
-            (canCancel ? '<div style="margin-top:8px;"><button type="button" class="mini-btn danger" data-cancel-id="' + escapeHtml(b.id) + '">Отменить и освободить окошко</button></div>' : '') +
+            (isActive
+              ? '<div class="booking-actions-row">' +
+                  '<button type="button" class="mini-btn mint" data-complete-id="' + escapeHtml(b.id) + '">Визит завершён ✅</button>' +
+                  '<button type="button" class="mini-btn danger" data-cancel-id="' + escapeHtml(b.id) + '">Отменить</button>' +
+                '</div>'
+              : '') +
           '</div>'
         );
       }
@@ -2603,7 +2900,7 @@
         if (tab === 'booking') {
           setMascot(getBookingMascotMode(), state.selectedServiceId ? 'выбирай свободное окошко!' : 'привет! выбирай услугу 📎');
         } else if (tab === 'mybooking') {
-          setMascot('mybooking', 'тут твоя запись и ссылки на канал и личку');
+          setMascot('mybooking', 'тут твоя запись, штампики Чиикавы и рефералка');
           renderMyBookingTab();
         } else if (tab === 'master') {
           setMascot('master', 'привет, монса! управляй окошками и записями клиенток');
